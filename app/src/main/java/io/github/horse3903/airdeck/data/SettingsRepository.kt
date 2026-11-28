@@ -261,6 +261,7 @@ class SettingsRepository(context: Context) {
             triggerCurve = p[PREF_RCURVE] ?: d.triggerCurve,
             triggerCurveCustom = Curve.decode(p[PREF_RCURVE_P]),
             connectionHaptics = p[PREF_CONN_HAPTICS] ?: d.connectionHaptics,
+            triggerDetent = p[PREF_TRIG_DETENT] ?: d.triggerDetent,
             triggerLeft = p[PREF_TRIG_L] ?: d.triggerLeft,
             triggerRight = p[PREF_TRIG_R] ?: d.triggerRight,
             stickLeftFloat = p[PREF_STICK_L] ?: d.stickLeftFloat,
@@ -299,6 +300,7 @@ class SettingsRepository(context: Context) {
             p[PREF_RCURVE] = prefs.triggerCurve
             p[PREF_RCURVE_P] = prefs.triggerCurveCustom.encode()
             p[PREF_CONN_HAPTICS] = prefs.connectionHaptics
+            p[PREF_TRIG_DETENT] = prefs.triggerDetent
             p[PREF_TRIG_L] = prefs.triggerLeft
             p[PREF_TRIG_R] = prefs.triggerRight
             p[PREF_STICK_L] = prefs.stickLeftFloat
@@ -479,6 +481,7 @@ class SettingsRepository(context: Context) {
         private val PREF_RCURVE_P = stringPreferencesKey("pref_trigger_curve_custom")
         private val PREF_TCURVE_P = stringPreferencesKey("pref_tilt_curve_custom")
         private val PREF_CURVE = intPreferencesKey("pref_stick_curve")
+        private val PREF_TRIG_DETENT = intPreferencesKey("pref_trigger_detent")
         private val PREF_TRIG_L = intPreferencesKey("pref_trigger_left")
         private val PREF_TRIG_R = intPreferencesKey("pref_trigger_right")
         private val PREF_STICK_L = booleanPreferencesKey("pref_stick_left_float")

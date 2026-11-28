@@ -36,6 +36,6 @@ object ConnectionHub {
         val name = Settings.Global.getString(app.contentResolver, "device_name")
             ?.takeIf { it.isNotBlank() } ?: Build.MODEL
         val model = "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}"
-        return "VGPHELLO:${clean(name)}|${clean(model)}\n"
+        return "VGPHELLO:${clean(name)}|${clean(model)}|ping\n"
     }
 }

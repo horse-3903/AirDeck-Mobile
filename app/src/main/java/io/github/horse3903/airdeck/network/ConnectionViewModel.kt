@@ -31,6 +31,9 @@ class ConnectionViewModel(private val onConnectionSuccess: suspend (String, Int)
 
     /** Sent to the PC right after connecting so it can show this phone's name. */
     var deviceHello: String = ""
+
+    // The reader answers pings on its own thread, so writes to the socket must not interleave with gamepad states
+    private val writeLock = Any()
     var lastIpAddress: String = ""
         private set
     var lastPort: Int = -1
@@ -282,6 +285,13 @@ class ConnectionViewModel(private val onConnectionSuccess: suspend (String, Int)
                         val large = parts.getOrNull(0)?.toIntOrNull() ?: 0
                         val weak = parts.getOrNull(1)?.toIntOrNull() ?: 0
                         _rumble.tryEmit(intArrayOf(large.coerceIn(0, 255), weak.coerceIn(0, 255)))
+                    } else if (line.startsWith("VGPPING:")) {
+                        val id = line.removePrefix("VGPPING:").trim()
+                        try {
+                            synchronized(writeLock) { socket.getOutputStream().write("VGPPONG:$id\n".toByteArray()) }
+                        } catch (e: IOException) {
+                            Log.d(tag, "Could not answer a ping: ${e.message}")
+                        }
                     } else if (line.startsWith("VGPSLOT:")) {
                         line.removePrefix("VGPSLOT:").trim().toIntOrNull()?.let { slot ->
                             _uiState.update { it.copy(controllerSlot = slot) }
@@ -316,7 +326,7 @@ class ConnectionViewModel(private val onConnectionSuccess: suspend (String, Int)
         }
 
         try {
-            command.gamepadState.marshal(clientSocket!!.outputStream, null)
+            synchronized(writeLock) { command.gamepadState.marshal(clientSocket!!.outputStream, null) }
         } catch (e: IOException) {
             Log.e(tag, "Error sending gamepad state: ${e.message}", e)
 

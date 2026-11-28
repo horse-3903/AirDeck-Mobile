@@ -1,6 +1,6 @@
 <div align="center">
 
-![AirDeck banner: wireless control, your way. Use your phone as a PC game controller with a virtual Xbox 360 gamepad over Wi-Fi.](assets/banner.svg)
+![AirDeck banner: wireless control, your way. Use your phone as a PC game controller with a virtual Xbox 360 or PlayStation DualShock 4 gamepad over Wi-Fi.](assets/banner.svg)
 
 # AirDeck for Android
 
@@ -22,6 +22,7 @@ Turn your Android phone into a wireless PC game controller. Editable layouts, ga
 The app draws a full game controller on your phone and sends it to your Windows PC over Wi-Fi. The PC sees a normal Xbox controller. It needs the free [AirDeck PC server](https://github.com/horse-3903/AirDeck-PC) on the same network.
 
 - **Complete controller** - two sticks, D-pad, face buttons, bumpers, analog triggers, View, Start and Back, in Xbox, PlayStation or Joy-Con style.
+- **Xbox or PlayStation on the PC** - the AirDeck server can present your phone to games as an Xbox 360 controller or a DualShock 4. The buttons on your screen can be Xbox, PlayStation or Joy-Con style independently.
 - **Fully editable** - move, resize, stretch, hide and group any control, with snapping, undo and a live preview.
 - **Layout library** - save named layouts, reorder, import and export, and switch mid-game. Racing, platformer, shooter, fighting and party layouts come ready-made.
 - **Tuned for the game** - sticks, D-pad, triggers and haptics follow your defaults unless a layout overrides them.
@@ -78,7 +79,7 @@ The Android app is not on the Play Store yet. The user docs live in the [AirDeck
 | Part | Requirement |
 |---|---|
 | Phone | Android 8.0 or later |
-| PC | Windows 10 or later running the [AirDeck PC server](https://github.com/horse-3903/AirDeck-PC), with the ViGEmBus driver for the Xbox 360 mode |
+| PC | Windows 10 or later running the [AirDeck PC server](https://github.com/horse-3903/AirDeck-PC), with the ViGEmBus driver for the virtual controller mode |
 | Network | Phone and PC on the same network, or a phone hotspot the PC has joined |
 
 Each [release](https://github.com/horse-3903/AirDeck-Mobile/releases) has a debug-signed APK, a `SHA256SUMS.txt` and notes on what changed.

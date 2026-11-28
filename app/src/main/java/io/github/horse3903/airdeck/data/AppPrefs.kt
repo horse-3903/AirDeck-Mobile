@@ -32,6 +32,8 @@ data class AppPrefs(
     val tiltDead: Int = 3,
     val tiltInvert: Boolean = false,
     // trigger input per trigger (position in TriggerMode.offered) and whether each stick floats
+    // haptic detents on an analog trigger: 0 off, 1 light ticks each quarter, 2 click at halfway, 3 click at full pull
+    val triggerDetent: Int = 1,
     val triggerLeft: Int = 0,
     val triggerRight: Int = 0,
     val stickLeftFloat: Boolean = false,
@@ -52,7 +54,7 @@ data class AppPrefs(
  * The settings a layout can override while it is in use. The values are whole numbers: on is 1, off is 0,
  * and a choice is its position in its list (curve: linear, precise, quick. tilt: off, left, right).
  * Keys: snap, dead, sens, curve, click, clickMs, invL, invR, tcurve, the custom curves (cM, c0 to c4 and tM, t0 to t4, see Curve.toInts), tilt, tiltRange, tiltDead, tiltInvert, dpadSingle, diag,
- * trigL, trigR, stickL, stickR, rumble, and the haptics keys hap, hapCustom, hapInt, hapMs, hapPress, hapRel, hapStick, hapTrig.
+ * trigL, trigR, detent, stickL, stickR, rumble, and the haptics keys hap, hapCustom, hapInt, hapMs, hapPress, hapRel, hapStick, hapTrig.
  */
 fun AppPrefs.withBehaviour(b: Map<String, Int>): AppPrefs = if (b.isEmpty()) this else copy(
     deadZone = b["dead"] ?: deadZone,
@@ -72,6 +74,7 @@ fun AppPrefs.withBehaviour(b: Map<String, Int>): AppPrefs = if (b.isEmpty()) thi
     tiltDead = b["tiltDead"] ?: tiltDead,
     tiltInvert = b["tiltInvert"]?.let { it != 0 } ?: tiltInvert,
     dpadDiagonal = b["diag"] ?: dpadDiagonal,
+    triggerDetent = b["detent"] ?: triggerDetent,
     triggerLeft = b["trigL"] ?: triggerLeft,
     triggerRight = b["trigR"] ?: triggerRight,
     stickLeftFloat = b["stickL"]?.let { it != 0 } ?: stickLeftFloat,

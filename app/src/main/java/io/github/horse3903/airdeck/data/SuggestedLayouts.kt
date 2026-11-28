@@ -120,5 +120,65 @@ val suggestedLayouts = listOf(
             SETTINGS_BUTTON to cfg(SETTINGS_BUTTON, true, 0.632f, 0.155f, -0.0274f, TOP_CENTER)
         ),
         mapOf("click" to 0, "dead" to 10, "sens" to 100, "curve" to 0, "snap" to 1, "trigL" to 0, "trigR" to 0, "rumble" to 1, "hapCustom" to 1, "hapInt" to 60, "hapMs" to 20, "hapPress" to 1, "hapRel" to 0, "hapConn" to 1)
+    ),
+    SuggestedLayout(
+        "One-handed (right)",
+        "Everything within reach of the right thumb: stick, face buttons and triggers stacked on the right edge.",
+        mapOf(
+            LEFT_ANALOG_STICK to cfg(LEFT_ANALOG_STICK, true, 1.1f, -0.62f, 0.22f, CENTER_RIGHT, areaW = 2.4f, areaH = 2.4f, areaRound = 1.0f),
+            RIGHT_ANALOG_STICK to cfg(RIGHT_ANALOG_STICK, false, 0.96f, 0.5f, 0.0f, BOTTOM_CENTER),
+            DPAD to cfg(DPAD, false, 0.752f, -0.5f, 0.0f, BOTTOM_CENTER),
+            FACE_BUTTONS to cfg(FACE_BUTTONS, true, 1.0f, -0.12f, 0.16f, CENTER_RIGHT),
+            LEFT_TRIGGER to cfg(LEFT_TRIGGER, true, 1.0f, -0.42f, 0.07f, TOP_RIGHT),
+            RIGHT_TRIGGER to cfg(RIGHT_TRIGGER, true, 1.0f, -0.1f, 0.07f, TOP_RIGHT),
+            LEFT_SHOULDER to cfg(LEFT_SHOULDER, true, 0.9f, -0.42f, 0.36f, TOP_RIGHT),
+            RIGHT_SHOULDER to cfg(RIGHT_SHOULDER, true, 0.9f, -0.1f, 0.36f, TOP_RIGHT),
+            SELECT_BUTTON to cfg(SELECT_BUTTON, true, 0.9f, -0.74f, 0.07f, TOP_RIGHT),
+            START_BUTTON to cfg(START_BUTTON, true, 0.9f, -0.74f, 0.2f, TOP_RIGHT),
+            BACK_BUTTON to cfg(BACK_BUTTON, true, 0.632f, -0.155f, -0.0274f, TOP_CENTER),
+            CONNECTION_BADGE to cfg(CONNECTION_BADGE, true, 0.632f, 0.0f, -0.0274f, TOP_CENTER),
+            SETTINGS_BUTTON to cfg(SETTINGS_BUTTON, true, 0.632f, 0.155f, -0.0274f, TOP_CENTER)
+        ),
+        mapOf("snap" to 1, "dead" to 8, "click" to 0, "trigL" to 0, "trigR" to 0, "rumble" to 1, "hapCustom" to 1, "hapInt" to 75, "hapMs" to 20, "hapPress" to 1, "hapRel" to 1)
+    ),
+    SuggestedLayout(
+        "One-handed (left)",
+        "The same layout mirrored for the left thumb.",
+        mapOf(
+            LEFT_ANALOG_STICK to cfg(LEFT_ANALOG_STICK, true, 1.1f, 0.62f, 0.22f, CENTER_LEFT, areaW = 2.4f, areaH = 2.4f, areaRound = 1.0f),
+            RIGHT_ANALOG_STICK to cfg(RIGHT_ANALOG_STICK, false, 0.96f, 0.5f, 0.0f, BOTTOM_CENTER),
+            DPAD to cfg(DPAD, false, 0.752f, -0.5f, 0.0f, BOTTOM_CENTER),
+            FACE_BUTTONS to cfg(FACE_BUTTONS, true, 1.0f, 0.12f, 0.16f, CENTER_LEFT),
+            LEFT_TRIGGER to cfg(LEFT_TRIGGER, true, 1.0f, 0.42f, 0.07f, TOP_LEFT),
+            RIGHT_TRIGGER to cfg(RIGHT_TRIGGER, true, 1.0f, 0.1f, 0.07f, TOP_LEFT),
+            LEFT_SHOULDER to cfg(LEFT_SHOULDER, true, 0.9f, 0.42f, 0.36f, TOP_LEFT),
+            RIGHT_SHOULDER to cfg(RIGHT_SHOULDER, true, 0.9f, 0.1f, 0.36f, TOP_LEFT),
+            SELECT_BUTTON to cfg(SELECT_BUTTON, true, 0.9f, 0.74f, 0.07f, TOP_LEFT),
+            START_BUTTON to cfg(START_BUTTON, true, 0.9f, 0.74f, 0.2f, TOP_LEFT),
+            BACK_BUTTON to cfg(BACK_BUTTON, true, 0.632f, -0.155f, -0.0274f, TOP_CENTER),
+            CONNECTION_BADGE to cfg(CONNECTION_BADGE, true, 0.632f, 0.0f, -0.0274f, TOP_CENTER),
+            SETTINGS_BUTTON to cfg(SETTINGS_BUTTON, true, 0.632f, 0.155f, -0.0274f, TOP_CENTER)
+        ),
+        mapOf("snap" to 1, "dead" to 8, "click" to 0, "trigL" to 0, "trigR" to 0, "rumble" to 1, "hapCustom" to 1, "hapInt" to 75, "hapMs" to 20, "hapPress" to 1, "hapRel" to 1)
+    ),
+    SuggestedLayout(
+        "Large and forgiving",
+        "Big controls, a wide dead zone and large touch areas. Good for tremor, limited reach or small hands.",
+        mapOf(
+            LEFT_ANALOG_STICK to cfg(LEFT_ANALOG_STICK, true, 1.35f, 0.2f, 0.15f, CENTER_LEFT, areaW = 2.4f, areaH = 2.4f, areaRound = 1.0f),
+            RIGHT_ANALOG_STICK to cfg(RIGHT_ANALOG_STICK, false, 0.96f, 0.5f, 0.0f, BOTTOM_CENTER),
+            DPAD to cfg(DPAD, false, 0.752f, -0.5f, 0.0f, BOTTOM_CENTER),
+            FACE_BUTTONS to cfg(FACE_BUTTONS, true, 1.3f, -0.2f, 0.1f, CENTER_RIGHT),
+            LEFT_TRIGGER to cfg(LEFT_TRIGGER, true, 1.5f, 0.12f, 0.07f, TOP_LEFT),
+            RIGHT_TRIGGER to cfg(RIGHT_TRIGGER, true, 1.5f, -0.12f, 0.07f, TOP_RIGHT),
+            LEFT_SHOULDER to cfg(LEFT_SHOULDER, true, 1.1f, 0.5f, 0.1137f, TOP_LEFT),
+            RIGHT_SHOULDER to cfg(RIGHT_SHOULDER, true, 1.1f, -0.5f, 0.1137f, TOP_RIGHT),
+            SELECT_BUTTON to cfg(SELECT_BUTTON, true, 0.9f, -0.17f, 0.2f, TOP_CENTER),
+            START_BUTTON to cfg(START_BUTTON, true, 0.9f, 0.17f, 0.2f, TOP_CENTER),
+            BACK_BUTTON to cfg(BACK_BUTTON, true, 0.632f, -0.155f, -0.0274f, TOP_CENTER),
+            CONNECTION_BADGE to cfg(CONNECTION_BADGE, true, 0.632f, 0.0f, -0.0274f, TOP_CENTER),
+            SETTINGS_BUTTON to cfg(SETTINGS_BUTTON, true, 0.632f, 0.155f, -0.0274f, TOP_CENTER)
+        ),
+        mapOf("snap" to 1, "dead" to 14, "sens" to 90, "curve" to 0, "click" to 0, "dpadSingle" to 1, "trigL" to 0, "trigR" to 0, "rumble" to 1, "hapCustom" to 1, "hapInt" to 85, "hapMs" to 30, "hapPress" to 1, "hapRel" to 1, "hapTrig" to 1)
     )
 )

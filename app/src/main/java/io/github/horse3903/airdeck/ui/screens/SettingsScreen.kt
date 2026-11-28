@@ -1146,6 +1146,11 @@ fun SettingsScreen(
                     stringResource(R.string.pref_right_trigger_input), stringResource(offered[shown.triggerRight.coerceIn(0, 2)].descRes),
                     offered, offered[shown.triggerRight.coerceIn(0, 2)], { stringResource(it.nameRes) }, ov("trigR"), { clr("trigR") }
                 ) { m -> chg("trigR", offered.indexOf(m)) { save(prefs.copy(triggerRight = offered.indexOf(m))) } }
+                val detents = listOf(R.string.detent_off, R.string.detent_ticks, R.string.detent_half, R.string.detent_full)
+                ChoiceRow(
+                    stringResource(R.string.pref_trigger_detents), stringResource(R.string.pref_trigger_detents_desc),
+                    detents.indices.toList(), shown.triggerDetent.coerceIn(0, 3), { stringResource(detents[it]) }, ov("detent"), { clr("detent") }
+                ) { i -> chg("detent", i) { save(prefs.copy(triggerDetent = i)) } }
                 CurveSection(
                     stringResource(R.string.pref_trigger_curve), stringResource(R.string.pref_trigger_curve_desc),
                     shown.triggerCurve, shown.triggerCurveCustom,

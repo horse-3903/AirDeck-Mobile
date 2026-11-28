@@ -167,14 +167,24 @@ private fun AnalogTrigger(
         }
     }
 
-    // Small deadzone at the bottom, snap to full near the top, a tick at each quarter
+    // Small deadzone at the bottom, snap to full near the top, detents as chosen in settings
     fun set(raw: Float) {
         val v = when {
             raw < 0.05f -> 0f
             raw >= 0.9f -> 1f
             else -> raw
         }
-        if ((v * 4).toInt() > (level * 4).toInt()) HapticUtils.performTriggerTick(view)
+        if (v > 0f) {
+            val steps = when (prefs.triggerDetent) {
+                1 -> floatArrayOf(0.25f, 0.5f, 0.75f, 1f)
+                2 -> floatArrayOf(0.5f)
+                3 -> floatArrayOf(1f)
+                else -> floatArrayOf()
+            }
+            for (t in steps) if ((level < t) != (v < t)) {
+                if (prefs.triggerDetent == 1) HapticUtils.performTriggerTick(view) else HapticUtils.performTriggerDetent(view)
+            }
+        }
         level = v
         write(v)
     }

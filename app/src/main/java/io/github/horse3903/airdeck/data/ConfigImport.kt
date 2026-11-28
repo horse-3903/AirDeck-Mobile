@@ -26,7 +26,8 @@ class LayoutBundle(
 )
 
 private val choiceKeys = mapOf("curve" to listOf("linear", "precise", "quick", "custom"), "tcurve" to listOf("linear", "precise", "quick", "custom"), "rcurve" to listOf("linear", "precise", "quick", "custom"), "tilt" to listOf("off", "left", "right"),
-    "trigL" to listOf("button", "drag", "gradient"), "trigR" to listOf("button", "drag", "gradient"))
+    "trigL" to listOf("button", "drag", "gradient"), "trigR" to listOf("button", "drag", "gradient"),
+    "detent" to listOf("off", "ticks", "half", "full"))
 private val flagKeys = setOf("snap", "click", "invL", "invR", "tiltInvert", "dpadSingle", "stickL", "stickR", "rumble", "hap", "hapCustom", "hapPress", "hapRel", "hapStick", "hapTrig", "hapConn")
 private val rangedKeys = mapOf("dead" to 0..40, "sens" to 50..150, "clickMs" to 200..1500, "tiltRange" to 15..60, "tiltDead" to 0..15, "diag" to 20..60, "hapInt" to 5..100, "hapMs" to 5..80)
 

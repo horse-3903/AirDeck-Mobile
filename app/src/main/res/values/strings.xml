@@ -474,6 +474,12 @@
     <string name="curve_reset">Reset curve</string>
     <string name="pref_trigger_curve">Trigger response curve</string>
     <string name="pref_trigger_curve_desc">How far a pull turns into trigger output.</string>
+    <string name="pref_trigger_detents">Trigger click points</string>
+    <string name="pref_trigger_detents_desc">A haptic click as an analog trigger passes a set point, in both directions. Turn on Analog triggers under Haptics first.</string>
+    <string name="detent_off">Off</string>
+    <string name="detent_ticks">Light ticks</string>
+    <string name="detent_half">At 50%</string>
+    <string name="detent_full">At full pull</string>
     <string name="curve_points_used">%1$d of %2$d points</string>
     <string name="curve_copy">Copy code</string>
     <string name="curve_paste">Paste code</string>

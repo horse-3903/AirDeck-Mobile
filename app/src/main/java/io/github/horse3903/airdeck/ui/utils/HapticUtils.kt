@@ -192,6 +192,17 @@ object HapticUtils {
         }
     }
 
+    /** A firm click as an analog trigger passes a detent, like the break point of a real trigger. */
+    fun performTriggerDetent(view: View) {
+        if (!isEnabled || !prefs.triggers) return
+        try {
+            if (prefs.custom) pulse(view, 1.0f, 1.0f)
+            else view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS, OVERRIDE_FLAGS)
+        } catch (e: Exception) {
+            Log.e(TAG, "Error performing trigger detent haptic feedback: ${e.message}")
+        }
+    }
+
     /** A light tick as an analog trigger passes each quarter of its travel. */
     fun performTriggerTick(view: View) {
         if (!isEnabled || !prefs.triggers) return
