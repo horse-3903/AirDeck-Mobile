@@ -123,7 +123,7 @@ val suggestedLayouts = listOf(
     ),
     SuggestedLayout(
         "One-handed (right)",
-        "Everything within reach of the right thumb: stick, face buttons and triggers stacked on the right edge.",
+        "Built for one thumb on the right edge. You move with the stick or press a face button, one at a time. Triggers and bumpers sit above, and Select and Start sit under the face buttons.",
         mapOf(
             LEFT_ANALOG_STICK to cfg(LEFT_ANALOG_STICK, true, 1.1f, -0.62f, 0.22f, CENTER_RIGHT, areaW = 2.4f, areaH = 2.4f, areaRound = 1.0f),
             RIGHT_ANALOG_STICK to cfg(RIGHT_ANALOG_STICK, false, 0.96f, 0.5f, 0.0f, BOTTOM_CENTER),
@@ -133,8 +133,8 @@ val suggestedLayouts = listOf(
             RIGHT_TRIGGER to cfg(RIGHT_TRIGGER, true, 1.0f, -0.1f, 0.07f, TOP_RIGHT),
             LEFT_SHOULDER to cfg(LEFT_SHOULDER, true, 0.9f, -0.42f, 0.36f, TOP_RIGHT),
             RIGHT_SHOULDER to cfg(RIGHT_SHOULDER, true, 0.9f, -0.1f, 0.36f, TOP_RIGHT),
-            SELECT_BUTTON to cfg(SELECT_BUTTON, true, 0.9f, -0.74f, 0.07f, TOP_RIGHT),
-            START_BUTTON to cfg(START_BUTTON, true, 0.9f, -0.74f, 0.2f, TOP_RIGHT),
+            SELECT_BUTTON to cfg(SELECT_BUTTON, true, 0.9f, -0.3f, -0.03f, BOTTOM_RIGHT),
+            START_BUTTON to cfg(START_BUTTON, true, 0.9f, -0.12f, -0.03f, BOTTOM_RIGHT),
             BACK_BUTTON to cfg(BACK_BUTTON, true, 0.632f, -0.155f, -0.0274f, TOP_CENTER),
             CONNECTION_BADGE to cfg(CONNECTION_BADGE, true, 0.632f, 0.0f, -0.0274f, TOP_CENTER),
             SETTINGS_BUTTON to cfg(SETTINGS_BUTTON, true, 0.632f, 0.155f, -0.0274f, TOP_CENTER)
@@ -143,7 +143,7 @@ val suggestedLayouts = listOf(
     ),
     SuggestedLayout(
         "One-handed (left)",
-        "The same layout mirrored for the left thumb.",
+        "The same one-thumb layout mirrored to the left edge: move or press one at a time.",
         mapOf(
             LEFT_ANALOG_STICK to cfg(LEFT_ANALOG_STICK, true, 1.1f, 0.62f, 0.22f, CENTER_LEFT, areaW = 2.4f, areaH = 2.4f, areaRound = 1.0f),
             RIGHT_ANALOG_STICK to cfg(RIGHT_ANALOG_STICK, false, 0.96f, 0.5f, 0.0f, BOTTOM_CENTER),
@@ -153,8 +153,8 @@ val suggestedLayouts = listOf(
             RIGHT_TRIGGER to cfg(RIGHT_TRIGGER, true, 1.0f, 0.1f, 0.07f, TOP_LEFT),
             LEFT_SHOULDER to cfg(LEFT_SHOULDER, true, 0.9f, 0.42f, 0.36f, TOP_LEFT),
             RIGHT_SHOULDER to cfg(RIGHT_SHOULDER, true, 0.9f, 0.1f, 0.36f, TOP_LEFT),
-            SELECT_BUTTON to cfg(SELECT_BUTTON, true, 0.9f, 0.74f, 0.07f, TOP_LEFT),
-            START_BUTTON to cfg(START_BUTTON, true, 0.9f, 0.74f, 0.2f, TOP_LEFT),
+            SELECT_BUTTON to cfg(SELECT_BUTTON, true, 0.9f, 0.3f, -0.03f, BOTTOM_LEFT),
+            START_BUTTON to cfg(START_BUTTON, true, 0.9f, 0.12f, -0.03f, BOTTOM_LEFT),
             BACK_BUTTON to cfg(BACK_BUTTON, true, 0.632f, -0.155f, -0.0274f, TOP_CENTER),
             CONNECTION_BADGE to cfg(CONNECTION_BADGE, true, 0.632f, 0.0f, -0.0274f, TOP_CENTER),
             SETTINGS_BUTTON to cfg(SETTINGS_BUTTON, true, 0.632f, 0.155f, -0.0274f, TOP_CENTER)

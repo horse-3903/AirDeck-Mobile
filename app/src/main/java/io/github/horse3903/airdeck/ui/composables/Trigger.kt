@@ -61,6 +61,9 @@ import io.github.horse3903.airdeck.ui.utils.HapticUtils
 // Round at the top like a real trigger, flatter where the finger rests
 private val TriggerShape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 8.dp, bottomEnd = 8.dp)
 
+// The pull hint is shown once per launch, the first time an analog trigger is touched
+private var triggerHintShown = false
+
 enum class TriggerType {
     LEFT, RIGHT
 }
@@ -250,6 +253,10 @@ private fun AnalogTrigger(
                     val down = awaitFirstDown(requireUnconsumed = false)
                     down.consume()
                     held = true
+                    if (!triggerHintShown && (mode == TriggerMode.DRAG || mode == TriggerMode.ZONES)) {
+                        triggerHintShown = true
+                        android.widget.Toast.makeText(context, R.string.trigger_hint, android.widget.Toast.LENGTH_SHORT).show()
+                    }
                     HapticUtils.performButtonPressFeedback(view)
                     val h = this.size.height.toFloat().coerceAtLeast(1f)
                     val y0 = down.position.y
