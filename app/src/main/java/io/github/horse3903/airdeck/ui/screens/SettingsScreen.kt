@@ -1229,6 +1229,24 @@ fun SettingsScreen(
                     SliderRow(stringResource(R.string.pref_reconnect_s), null, "${prefs.reconnectSeconds} s", prefs.reconnectSeconds, 10..600, { save(prefs.copy(reconnectSeconds = it)) })
                 } }
                 SwitchRow(stringResource(R.string.pref_confirm), stringResource(R.string.pref_confirm_desc), prefs.confirmDisconnect) { save(prefs.copy(confirmDisconnect = it)) }
+                SectionHeader(stringResource(R.string.bt_test_section))
+                val btContext = androidx.compose.ui.platform.LocalContext.current
+                val btStatus by io.github.horse3903.airdeck.network.BluetoothLatencyTest.status.collectAsState()
+                val btPermission = androidx.activity.compose.rememberLauncherForActivityResult(
+                    androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+                ) { granted -> if (granted) io.github.horse3903.airdeck.network.BluetoothLatencyTest.start(btContext) }
+                SwitchRow(
+                    stringResource(R.string.bt_test_title),
+                    stringResource(R.string.bt_test_desc) + if (btStatus.message.isNotEmpty()) "\n" + btStatus.message else "",
+                    btStatus.listening
+                ) { on ->
+                    if (!on) io.github.horse3903.airdeck.network.BluetoothLatencyTest.stop()
+                    else if (android.os.Build.VERSION.SDK_INT >= 31 &&
+                        androidx.core.content.ContextCompat.checkSelfPermission(btContext, android.Manifest.permission.BLUETOOTH_CONNECT) !=
+                        android.content.pm.PackageManager.PERMISSION_GRANTED
+                    ) btPermission.launch(android.Manifest.permission.BLUETOOTH_CONNECT)
+                    else io.github.horse3903.airdeck.network.BluetoothLatencyTest.start(btContext)
+                }
                 SectionHeader(stringResource(R.string.settings_reset_section))
                 SettingRow(label = stringResource(R.string.settings_reset_all), helper = stringResource(R.string.settings_reset_desc)) {
                     OutlinedButton(onClick = { confirmReset = true }) { Text(stringResource(R.string.settings_reset_all)) }

@@ -476,6 +476,9 @@
     <string name="pref_trigger_curve_desc">How far a pull turns into trigger output.</string>
     <string name="pref_trigger_detents">Trigger click points</string>
     <string name="pref_trigger_detents_desc">A haptic click as an analog trigger passes a set point, in both directions. Turn on Analog triggers under Haptics first.</string>
+    <string name="bt_test_section">Experimental</string>
+    <string name="bt_test_title">Bluetooth latency test</string>
+    <string name="bt_test_desc">Lets the PC time a Bluetooth round trip to this phone. Pair the phone with the PC first, then run the test script on the PC. It is not used for playing.</string>
     <string name="trigger_hint">Touch to start, then drag up to pull</string>
     <string name="detent_off">Off</string>
     <string name="detent_ticks">Light ticks</string>
