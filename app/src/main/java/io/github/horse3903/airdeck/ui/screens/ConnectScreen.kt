@@ -58,16 +58,28 @@ import kotlinx.coroutines.launch
 
 const val LOG_TAG = "ConnectMenu"
 
+/** The server shows one code: a web address such as http://192.168.0.6:39268/. A plain ip:port is read too. */
+private fun hostAndPort(qrCode: String): String {
+    var text = qrCode.trim()
+    val scheme = text.indexOf("://")
+    if (scheme >= 0) text = text.substring(scheme + 3)
+    val slash = text.indexOf('/')
+    if (slash >= 0) text = text.substring(0, slash)
+    return text
+}
+
 private fun getIP(qrCode: String): String {
-    val splitTill = qrCode.lastIndexOf(":")
-    if (splitTill == -1) return qrCode
-    return qrCode.substring(0, splitTill)
+    val text = hostAndPort(qrCode)
+    val splitTill = text.lastIndexOf(":")
+    if (splitTill == -1) return text
+    return text.substring(0, splitTill)
 }
 
 private fun getPort(qrCode: String): String {
-    val splitAt = qrCode.lastIndexOf(":")
-    if (splitAt == -1) return qrCode
-    return qrCode.substring(splitAt + 1)
+    val text = hostAndPort(qrCode)
+    val splitAt = text.lastIndexOf(":")
+    if (splitAt == -1) return text
+    return text.substring(splitAt + 1)
 }
 
 @Suppress("DEPRECATION")
