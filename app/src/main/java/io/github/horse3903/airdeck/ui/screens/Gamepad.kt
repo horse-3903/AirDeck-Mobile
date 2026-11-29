@@ -205,6 +205,7 @@ fun GamePad(
                 else -> LinkStatus.CONNECTING
             },
             slot = connectionState?.controllerSlot,
+            latencyMs = connectionState?.latencyMs,
             onBadgeClick = {
                 when {
                     // Tap again to reconnect

@@ -14,7 +14,7 @@ class SuggestedLayout(
 private fun cfg(
     component: ButtonComponent, visible: Boolean, scale: Float, offsetX: Float, offsetY: Float, anchor: ButtonAnchor,
     triggerMode: TriggerMode = TriggerMode.DIGITAL, stickMode: StickMode = StickMode.FIXED,
-    areaW: Float = 0f, areaH: Float = 0f, areaRound: Float = 1f,
+    areaW: Float = 0f, areaH: Float = 0f, areaRound: Float = 0.3f,
 ) = ButtonConfig(
     component = component, visible = visible, scale = scale, offsetX = offsetX, offsetY = offsetY, anchor = anchor,
     triggerMode = triggerMode, stickMode = stickMode, areaW = areaW, areaH = areaH, areaRound = areaRound

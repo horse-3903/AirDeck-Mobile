@@ -128,7 +128,7 @@ data class ButtonConfig(
     val areaW: Float = 0f,
     val areaH: Float = 0f,
     /** How round the corners of that area are: 0 square, 1 a full ellipse. */
-    val areaRound: Float = 1f
+    val areaRound: Float = 0.3f
 ) : Parcelable {
     companion object {
         fun default(component: ButtonComponent) = defaultButtonConfigs[component] ?: ButtonConfig(component)

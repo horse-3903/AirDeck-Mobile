@@ -38,6 +38,7 @@ class TopControls(
     val slot: Int?,
     val onBadgeClick: () -> Unit,
     val onGearClick: () -> Unit,
+    val latencyMs: Int? = null,
 )
 
 @Composable
@@ -107,6 +108,7 @@ fun DrawGamepad(
                     ConnectionBadge(
                         status = top.status,
                         slot = top.slot,
+                        latencyMs = top.latencyMs,
                         onClick = top.onBadgeClick,
                         height = (baseDp / 8 * config.scale).dp,
                         modifier = mod,

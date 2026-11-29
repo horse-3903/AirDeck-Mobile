@@ -11,6 +11,10 @@ import kotlinx.coroutines.flow.first
  * activity. The foreground service and the UI both talk to this same instance.
  */
 object ConnectionHub {
+    /** The six digit code the PC shows. It is sent with the first message, and changes each time the server starts. */
+    @Volatile
+    var joinCode: String = ""
+
     @Volatile
     private var instance: ConnectionViewModel? = null
 
@@ -27,7 +31,10 @@ object ConnectionHub {
             if (repository.saveConnectionCredentials.first()) {
                 repository.setLastConnectionCredentials(ip, port.toString())
             }
-        }.also { it.deviceHello = helloLine(app) }
+        }.also {
+            it.deviceHello = helloLine(app)
+            it.appContext = app
+        }
     }
 
     private fun clean(text: String) = text.replace('|', ' ').replace('\n', ' ').trim()
@@ -36,6 +43,6 @@ object ConnectionHub {
         val name = Settings.Global.getString(app.contentResolver, "device_name")
             ?.takeIf { it.isNotBlank() } ?: Build.MODEL
         val model = "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}"
-        return "VGPHELLO:${clean(name)}|${clean(model)}|ping\n"
+        return "VGPHELLO:${clean(name)}|${clean(model)}|ping"
     }
 }

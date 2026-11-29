@@ -8,6 +8,7 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalViewConfiguration
 import kotlinx.coroutines.withTimeoutOrNull
@@ -197,7 +198,7 @@ fun AnalogStick(
     floating: Boolean = false,
     areaW: Float = 0f,
     areaH: Float = 0f,
-    areaRound: Float = 1f,
+    areaRound: Float = 0.3f,
     showArea: Boolean = false,
 ) {
     val density = LocalDensity.current
@@ -287,10 +288,25 @@ fun AnalogStick(
     ) {
         if (floating || showArea) {
             // The touch area, faint, so the player can see where the stick will appear
+            // A dotted rounded rectangle at low opacity
+            val areaColor = ringColor.copy(alpha = if (showArea) 0.4f else 0.18f)
             Box(
                 Modifier
                     .size(regionW, regionH)
-                    .border(1.dp, ringColor.copy(alpha = if (showArea) 0.5f else 0.25f), areaShape)
+                    .drawBehind {
+                        val stroke = 1.dp.toPx()
+                        drawRoundRect(
+                            color = areaColor,
+                            topLeft = androidx.compose.ui.geometry.Offset(stroke / 2f, stroke / 2f),
+                            size = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke),
+                            cornerRadius = androidx.compose.ui.geometry.CornerRadius(minOf(size.width, size.height) / 2f * areaRound),
+                            style = androidx.compose.ui.graphics.drawscope.Stroke(
+                                width = stroke,
+                                pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 5.dp.toPx()), 0f),
+                                cap = androidx.compose.ui.graphics.StrokeCap.Round
+                            )
+                        )
+                    }
             )
         }
         Box(

@@ -48,6 +48,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import io.github.horse3903.airdeck.R
+import io.github.horse3903.airdeck.network.ConnectionHub
 import io.github.horse3903.airdeck.data.PreviewBase
 import io.github.horse3903.airdeck.data.PreviewHeightDp
 import io.github.horse3903.airdeck.data.PreviewWidthDp
@@ -66,6 +67,13 @@ private fun hostAndPort(qrCode: String): String {
     val slash = text.indexOf('/')
     if (slash >= 0) text = text.substring(0, slash)
     return text
+}
+
+/** The code in a scanned web address, for example the 482913 in http://192.168.0.6:39268/?c=482913. */
+private fun joinCodeIn(qrCode: String): String? {
+    val query = qrCode.substringAfter('?', "")
+    if (query.isEmpty()) return null
+    return query.split('&').firstOrNull { it.startsWith("c=") }?.removePrefix("c=")?.takeIf { it.isNotBlank() }
 }
 
 private fun getIP(qrCode: String): String {
@@ -111,6 +119,7 @@ private fun processQRScanResult(
                 Log.d(LOG_TAG, qrCode)
                 val ipAddress = getIP(qrCode)
                 val port = getPort(qrCode)
+                joinCodeIn(qrCode)?.let { ConnectionHub.joinCode = it }
 
                 if (validateIP(ipAddress) && validatePort(port)) {
                     // Navigate to the connecting screen with the IP and port
@@ -153,6 +162,41 @@ private fun processQRScanResult(
         is QRScanResult.Cancelled -> { // User canceled the QR code scan
         }
     }
+}
+
+/** The phones and PCs this phone is paired with. The PC must be one of them. */
+@android.annotation.SuppressLint("MissingPermission")
+@Composable
+private fun BluetoothPicker(onPick: (String) -> Unit, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val devices = remember {
+        (context.getSystemService(android.bluetooth.BluetoothManager::class.java)?.adapter?.takeIf { it.isEnabled }?.bondedDevices
+            ?: emptySet()).toList().sortedBy { it.name ?: it.address }
+    }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.bt_pick_title)) },
+        text = {
+            if (devices.isEmpty()) {
+                Text(stringResource(R.string.bt_pick_none))
+            } else {
+                Column {
+                    Text(stringResource(R.string.bt_pick_hint), style = MaterialTheme.typography.bodySmall)
+                    devices.forEach { device ->
+                        androidx.compose.material3.TextButton(onClick = { onPick(device.address) }, modifier = Modifier.fillMaxWidth()) {
+                            Text(device.name ?: device.address)
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = {
+                context.startActivity(android.content.Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+            }) { Text(stringResource(R.string.bt_open_settings)) }
+        },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) } }
+    )
 }
 
 @Composable
@@ -199,6 +243,7 @@ fun ConnectMenu(
             fun join(ip: String, port: String) = if (ip.isBlank()) "" else if (port.isBlank()) ip else "$ip:$port"
             var address by rememberSaveable { mutableStateOf(join(initialIp, initialPort)) }
             var touched by rememberSaveable { mutableStateOf(false) }
+            var joinCode by rememberSaveable { mutableStateOf(ConnectionHub.joinCode) }
             val ipAddress = getIP(address.trim())
             val port = if (address.contains(":")) getPort(address.trim()) else ""
             val isIPValid = validateIP(ipAddress)
@@ -218,6 +263,7 @@ fun ConnectMenu(
 
             fun attemptToConnect() {
                 if (isIPValid && isPortValid) {
+                    ConnectionHub.joinCode = joinCode.trim()
                     // Navigate to the connecting screen with the IP and port
                     onNavigateToConnectingScreen(ipAddress, port)
                 } else {
@@ -264,7 +310,7 @@ fun ConnectMenu(
 
             TextField(
                 label = { Text(text = stringResource(R.string.connect_address_label)) },
-                placeholder = { Text("192.168.0.3:52500") },
+                placeholder = { Text("192.168.0.7:39703") },
                 value = address,
                 onValueChange = {
                     address = it
@@ -291,6 +337,25 @@ fun ConnectMenu(
                 isError = touched && address.isNotBlank() && !(isIPValid && isPortValid)
             )
 
+            TextField(
+                label = { Text(text = stringResource(R.string.connect_join_code)) },
+                placeholder = { Text("482913") },
+                value = joinCode,
+                onValueChange = { joinCode = it.filter { c -> c.isDigit() }.take(6) },
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword,
+                    imeAction = ImeAction.Done
+                ),
+                singleLine = true,
+                supportingText = { Text(stringResource(R.string.connect_join_code_hint)) },
+                keyboardActions = KeyboardActions(onDone = {
+                    focusManager.clearFocus()
+                    attemptToConnect()
+                }),
+                shape = MaterialTheme.shapes.small,
+                modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+            )
+
             Button(
                 onClick = { attemptToConnect() },
                 shape = MaterialTheme.shapes.small,
@@ -300,6 +365,45 @@ fun ConnectMenu(
                 enabled = isIPValid && isPortValid,
             ) {
                 Text(text = stringResource(R.string.connect_button))
+            }
+
+            // Bluetooth: pick a paired PC instead of typing an address
+            var showBluetooth by rememberSaveable { mutableStateOf(false) }
+            val bluetoothPermission = androidx.activity.compose.rememberLauncherForActivityResult(
+                androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+            ) { granted -> if (granted) showBluetooth = true }
+            Spacer(modifier = Modifier.height(14.dp))
+            androidx.compose.material3.HorizontalDivider()
+            Text(
+                text = stringResource(R.string.connect_other_methods),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
+            )
+            androidx.compose.material3.OutlinedButton(
+                onClick = {
+                    if (Build.VERSION.SDK_INT >= 31 &&
+                        androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.BLUETOOTH_CONNECT) !=
+                        android.content.pm.PackageManager.PERMISSION_GRANTED
+                    ) bluetoothPermission.launch(android.Manifest.permission.BLUETOOTH_CONNECT)
+                    else showBluetooth = true
+                },
+                shape = MaterialTheme.shapes.small,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 52.dp)
+            ) {
+                Text(text = stringResource(R.string.connect_bluetooth))
+            }
+            if (showBluetooth) {
+                BluetoothPicker(
+                    onPick = { mac ->
+                        showBluetooth = false
+                        ConnectionHub.joinCode = joinCode.trim()
+                        onNavigateToConnectingScreen("bt-" + mac.replace(':', '-'), "0")
+                    },
+                    onDismiss = { showBluetooth = false }
+                )
             }
         }
     }

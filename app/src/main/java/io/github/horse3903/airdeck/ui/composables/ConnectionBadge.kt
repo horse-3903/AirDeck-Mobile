@@ -12,6 +12,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -136,6 +137,7 @@ fun ConnectionBadge(
     status: LinkStatus,
     slot: Int?,
     onClick: () -> Unit,
+    latencyMs: Int? = null,
     modifier: Modifier = Modifier,
     height: Dp = 32.dp,
 ) {
@@ -162,12 +164,17 @@ fun ConnectionBadge(
         )
         val assigned = slot != null && status == LinkStatus.CONNECTED
         Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
-            Text(
-                text = if (assigned) "P$slot" else "—",
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
-                color = if (assigned) slotColor(slot!!) else Color.Gray
-            )
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = if (assigned) "P$slot" else "—",
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = if (assigned) slotColor(slot!!) else Color.Gray
+                )
+                if (assigned && latencyMs != null) {
+                    Text(text = "$latencyMs ms", fontSize = 9.sp, color = Color.Gray)
+                }
+            }
         }
     }
 }

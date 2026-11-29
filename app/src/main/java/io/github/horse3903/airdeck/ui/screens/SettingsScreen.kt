@@ -168,7 +168,7 @@ private fun SettingRow(
                     Text(text = label, style = MaterialTheme.typography.bodyMedium.copy(fontSize = 16.sp, fontWeight = FontWeight.Medium))
                     labelExtra()
                 }
-                if (helper != null) {
+                if (!helper.isNullOrBlank()) {
                     Text(
                         text = helper,
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp, fontWeight = FontWeight.Normal),
@@ -515,7 +515,7 @@ private fun CurveSection(
                         Text(title, fontSize = 15.sp, fontWeight = FontWeight.Medium)
                         ResetChip(overridden, onReset)
                     }
-                    Text(helper, fontSize = 12.5.sp, color = muted)
+                    if (helper.isNotBlank()) Text(helper, fontSize = 12.5.sp, color = muted)
                 }
                 if (!expanded) {
                     Text(stringResource(names[k]), fontSize = 13.sp, color = muted, modifier = Modifier.padding(horizontal = 10.dp))

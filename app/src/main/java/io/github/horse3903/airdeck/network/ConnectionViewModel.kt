@@ -18,16 +18,30 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import java.io.Closeable
 import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
 import java.net.Socket
 import java.net.SocketException
 import java.util.concurrent.LinkedBlockingQueue
+
+/** The Bluetooth service the PC advertises. It matches bluetoothlink.cpp in the PC app. */
+private val BLUETOOTH_SERVICE_ID: java.util.UUID = java.util.UUID.fromString("6a1b2c3d-4e5f-4a6b-8c7d-41697244636b")
+
+/** One open connection to the PC, over the network or over Bluetooth. */
+private class Link(val input: InputStream, val output: OutputStream, private val closer: Closeable) {
+    fun close() = closer.close()
+}
 
 class ConnectionViewModel(private val onConnectionSuccess: suspend (String, Int) -> Unit = { _, _ -> }) :
     ViewModel() {
 
     private val tag = this::class.java.simpleName
-    private var clientSocket: Socket? = null // Internal storage for the socket
+    private var clientSocket: Link? = null // Internal storage for the connection
+
+    /** Needed to reach the Bluetooth adapter. */
+    var appContext: android.content.Context? = null
 
     /** Sent to the PC right after connecting so it can show this phone's name. */
     var deviceHello: String = ""
@@ -210,25 +224,31 @@ class ConnectionViewModel(private val onConnectionSuccess: suspend (String, Int)
             }
         }
         try {
-            // Create and configure socket
-            val socket = Socket()
-            socket.tcpNoDelay = true
-            socket.setPerformancePreferences(1, 2, 0)
-            socket.trafficClass = 0x10 // IPTOS_LOWDELAY
-            // Set timeout to 5 seconds
+            // A Bluetooth PC is named bt-AA-BB-CC-DD-EE-FF, anything else is a network address
+            val bluetooth = command.ipAddress.startsWith("bt-")
+            var link: Link? = null
             val timeout = 5000 // in milliseconds
 
             try {
-                socket.connect(java.net.InetSocketAddress(command.ipAddress, command.port), timeout)
-                clientSocket = socket // Store the connected socket
+                link = if (bluetooth) {
+                    openBluetooth(command.ipAddress.removePrefix("bt-").replace('-', ':'))
+                } else {
+                    val socket = Socket()
+                    socket.tcpNoDelay = true
+                    socket.setPerformancePreferences(1, 2, 0)
+                    socket.trafficClass = 0x10 // IPTOS_LOWDELAY
+                    socket.connect(java.net.InetSocketAddress(command.ipAddress, command.port), timeout)
+                    Link(socket.getInputStream(), socket.getOutputStream(), socket)
+                }
+                clientSocket = link // Store the connected link
                 if (deviceHello.isNotEmpty()) {
                     try {
-                        socket.getOutputStream().write(deviceHello.toByteArray())
+                        link.output.write((deviceHello + "|" + ConnectionHub.joinCode + "\n").toByteArray())
                     } catch (e: IOException) {
                         Log.w(tag, "Could not introduce this device: ${e.message}")
                     }
                 }
-                startReader(socket)
+                startReader(link)
 
                 _uiState.update {
                     it.copy(
@@ -239,8 +259,8 @@ class ConnectionViewModel(private val onConnectionSuccess: suspend (String, Int)
                 }
                 Log.d(tag, "Connected: $clientSocket")
 
-                // Invoke callback on successful connection
-                viewModelScope.launch {
+                // Invoke callback on successful connection, but do not remember a Bluetooth PC as an address
+                if (!bluetooth) viewModelScope.launch {
                     try {
                         onConnectionSuccess(command.ipAddress, command.port)
                     } catch (e: Exception) {
@@ -256,7 +276,10 @@ class ConnectionViewModel(private val onConnectionSuccess: suspend (String, Int)
                         error = e.message ?: "Unknown connection error"
                     )
                 }
-                socket.close() // Ensure socket is closed on error
+                try {
+                    link?.close() // Ensure the connection is closed on error
+                } catch (_: IOException) {
+                }
             }
         } catch (e: Exception) {
             Log.e(tag, "Connect error: ${e.message}", e)
@@ -274,10 +297,30 @@ class ConnectionViewModel(private val onConnectionSuccess: suspend (String, Int)
      * Reads what the PC sends back: currently only which controller slot this phone got.
      * When the PC closes the connection the state is marked as lost.
      */
-    private fun startReader(socket: Socket) {
+    @android.annotation.SuppressLint("MissingPermission")
+    private fun openBluetooth(mac: String): Link {
+        val adapter = appContext?.getSystemService(android.bluetooth.BluetoothManager::class.java)?.adapter
+            ?: throw IOException("Bluetooth is not available on this phone")
+        if (!adapter.isEnabled) throw IOException("Bluetooth is turned off")
+        val device = adapter.getRemoteDevice(mac)
+        adapter.cancelDiscovery()
+        val socket = device.createRfcommSocketToServiceRecord(BLUETOOTH_SERVICE_ID)
+        try {
+            socket.connect()
+        } catch (e: IOException) {
+            try {
+                socket.close()
+            } catch (_: IOException) {
+            }
+            throw IOException("Could not reach the PC over Bluetooth. Turn on Bluetooth connections in AirDeck on the PC and start the server.")
+        }
+        return Link(socket.inputStream, socket.outputStream, socket)
+    }
+
+    private fun startReader(socket: Link) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                val reader = socket.getInputStream().bufferedReader()
+                val reader = socket.input.bufferedReader()
                 while (true) {
                     val line = reader.readLine() ?: break
                     if (line.startsWith("VGPRUMBLE:")) {
@@ -288,10 +331,17 @@ class ConnectionViewModel(private val onConnectionSuccess: suspend (String, Int)
                     } else if (line.startsWith("VGPPING:")) {
                         val id = line.removePrefix("VGPPING:").trim()
                         try {
-                            synchronized(writeLock) { socket.getOutputStream().write("VGPPONG:$id\n".toByteArray()) }
+                            synchronized(writeLock) { socket.output.write("VGPPONG:$id\n".toByteArray()) }
                         } catch (e: IOException) {
                             Log.d(tag, "Could not answer a ping: ${e.message}")
                         }
+                    } else if (line.startsWith("VGPLAT:")) {
+                        line.removePrefix("VGPLAT:").trim().toFloatOrNull()?.let { ms ->
+                            _uiState.update { it.copy(latencyMs = ms.toInt()) }
+                        }
+                    } else if (line.startsWith("VGPREFUSED:")) {
+                        val why = line.removePrefix("VGPREFUSED:").trim()
+                        _uiState.update { it.copy(error = why) }
                     } else if (line.startsWith("VGPSLOT:")) {
                         line.removePrefix("VGPSLOT:").trim().toIntOrNull()?.let { slot ->
                             _uiState.update { it.copy(controllerSlot = slot) }
@@ -310,7 +360,7 @@ class ConnectionViewModel(private val onConnectionSuccess: suspend (String, Int)
                 } catch (_: IOException) {
                 }
                 _uiState.update {
-                    it.copy(connected = false, error = "The PC closed the connection")
+                    it.copy(connected = false, error = it.error ?: "The PC closed the connection")
                 }
             }
         }
@@ -326,7 +376,7 @@ class ConnectionViewModel(private val onConnectionSuccess: suspend (String, Int)
         }
 
         try {
-            synchronized(writeLock) { command.gamepadState.marshal(clientSocket!!.outputStream, null) }
+            synchronized(writeLock) { command.gamepadState.marshal(clientSocket!!.output, null) }
         } catch (e: IOException) {
             Log.e(tag, "Error sending gamepad state: ${e.message}", e)
 
@@ -365,7 +415,7 @@ class ConnectionViewModel(private val onConnectionSuccess: suspend (String, Int)
         }
 
         try {
-            clientSocket!!.outputStream.write(command.string.toByteArray())
+            clientSocket!!.output.write(command.string.toByteArray())
         } catch (e: IOException) {
             Log.e(tag, "Error sending string: ${e.message}", e)
 
